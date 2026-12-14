@@ -1,6 +1,6 @@
-# FlowPilot
+# SUNDEVO
 
-FlowPilot is a full-stack workflow automation and approval management system built with Django REST Framework and Next.js. It provides role-based workflow management, employee request submission, manager approvals, analytics, and asynchronous email notifications.
+SUNDEVO is a full-stack workflow automation and approval management system built with Django REST Framework and Next.js. It provides role-based workflow management, employee request submission, manager approvals, analytics, and asynchronous email notifications.
 
 ## Features
 
@@ -62,7 +62,7 @@ FlowPilot/
 
 ## Prerequisites
 
-- Python 3.12+ (use a version supported by the project dependencies)
+- Python 3.12+ (Python 3.14.6 used during development)
 - Node.js and npm
 - PostgreSQL
 - Docker Desktop
@@ -73,11 +73,11 @@ FlowPilot/
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/sunnydevkar/FlowPilot.git
 cd FlowPilot
 ```
 
-### 2. Backend setup
+### 2. Backend Setup
 
 Create and activate a virtual environment:
 
@@ -91,24 +91,31 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Copy the environment example:
+Create the environment file:
 
 ```bash
 copy .env.example .env
 ```
 
-Configure your database, Django secret key, email credentials, and other environment variables in `.env`.
+Configure the following in `.env`:
+
+- Django secret key
+- Database credentials
+- Allowed hosts
+- CORS and CSRF trusted origins
+- Email configuration
+- Redis and Celery configuration
 
 Create the PostgreSQL database specified in your environment configuration.
 
-Run migrations:
+Run database migrations:
 
 ```bash
 cd backend
 python manage.py migrate
 ```
 
-Start the backend server:
+Start the backend development server:
 
 ```bash
 python manage.py runserver
@@ -116,7 +123,7 @@ python manage.py runserver
 
 Backend: `http://127.0.0.1:8000`
 
-### 3. Frontend setup
+### 3. Frontend Setup
 
 Open another terminal:
 
@@ -125,9 +132,13 @@ cd frontend
 npm install
 ```
 
-Create `.env.local` using `.env.example` as a reference and configure `NEXT_PUBLIC_API_URL`.
+Create `.env.local` using `.env.example` as a reference and configure:
 
-Start the development server:
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
+```
+
+Start the frontend development server:
 
 ```bash
 npm run dev
@@ -136,8 +147,6 @@ npm run dev
 Frontend: `http://localhost:3000`
 
 ### 4. Redis and Celery
-
-Configure Docker and the environment variables required by the Celery service.
 
 From the project root, start Redis and Celery:
 
@@ -153,6 +162,8 @@ docker compose ps
 
 ## API Documentation
 
+When the backend server is running:
+
 - Swagger: `http://127.0.0.1:8000/api/docs/`
 - ReDoc: `http://127.0.0.1:8000/api/redoc/`
 
@@ -161,21 +172,21 @@ docker compose ps
 Run backend tests from the backend directory:
 
 ```bash
-python manage.py test
+python manage.py test accounts workflows -v 2
 ```
 
-The backend test suite currently contains 46 tests.
+The backend test suite contains 46 tests.
 
 ## Production Build
 
-Frontend production build:
+Build the frontend:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-Backend Docker image can be built from the project root:
+Build the backend Docker image from the project root:
 
 ```bash
 docker compose build celery
@@ -183,6 +194,22 @@ docker compose build celery
 
 ## Project Status
 
-Core backend and frontend development, API integration, authentication, role-based access control, workflow operations, analytics, and email processing are implemented.
+**Development Status:** Core backend and frontend development is complete.
 
-Production deployment configuration is still pending.
+Implemented:
+- Authentication and role-based access control
+- Workflow management and approval operations
+- Analytics and dashboards
+- Email notification processing
+- Backend automated tests
+- Frontend production build
+
+**Production Deployment:** Pending.
+
+Production hosting, database configuration, environment variables, and deployment-specific service integration will be documented after deployment is completed.
+
+## Security Notes
+
+- Never commit `.env` or `.env.local` files.
+- Never expose Django secret keys, database credentials, or email passwords.
+- Use HTTPS and production-specific environment variables when deploying.
