@@ -26,7 +26,16 @@ export default function Avatar({
     <div
       aria-label={name}
       title={name}
-      className={`flex shrink-0 items-center justify-center rounded-full bg-[#e8edfb] font-semibold text-[#385ac5] ring-2 ring-white ${sizes[size]}`}
+      className={`
+        flex shrink-0 items-center justify-center
+        rounded-full
+        border border-cyan-300/30
+        bg-gradient-to-br from-blue-500/30 via-indigo-500/30 to-cyan-400/20
+        font-semibold text-cyan-100
+        ring-2 ring-white/5
+        shadow-[0_0_18px_rgba(59,130,246,0.18)]
+        ${sizes[size]}
+      `}
     >
       {initials || "U"}
     </div>

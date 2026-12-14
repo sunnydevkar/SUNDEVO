@@ -1,5 +1,4 @@
-
-import logging
+﻿import logging
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -20,7 +19,7 @@ def send_request_status_email(workflow_request):
         return False
 
     subject = (
-        f"FlowPilot: Your request has been "
+        f"SUNDEVO: Your request has been "
         f"{workflow_request.status.lower()}"
     )
 
@@ -31,7 +30,7 @@ Your workflow request has been updated.
 
 Request Details:
 ----------------
-Request ID: {workflow_request.id}
+Request ID: SDV-{str(workflow_request.id).zfill(4)}
 Request Title: {workflow_request.title}
 Workflow: {workflow_request.workflow.name}
 Current Status: {workflow_request.status}
@@ -40,11 +39,10 @@ Manager Comment:
 {workflow_request.review_comment or 'No comment provided.'}
 
 Thank you,
-FlowPilot Team
+SUNDEVO Team
 """
 
     try:
-
         result = send_mail(
             subject=subject,
             message=message,
@@ -62,10 +60,8 @@ FlowPilot Team
         return result == 1
 
     except Exception:
-
         logger.exception(
             "Email notification failed for request ID: %s",
             workflow_request.id
         )
-
         raise

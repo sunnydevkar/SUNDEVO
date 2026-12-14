@@ -1,27 +1,39 @@
 
 @import "tailwindcss";
 
+/* ========================================
+   FLOWPILOT — PREMIUM DARK DESIGN SYSTEM
+======================================== */
+
 :root {
-  --background: #f4f6f9;
-  --foreground: #172033;
+  color-scheme: dark;
 
-  --surface: #ffffff;
-  --surface-muted: #edf0f5;
+  --background: #080b14;
+  --foreground: #eef2ff;
 
-  --sidebar: #172033;
-  --sidebar-foreground: #e8edf7;
+  --surface: #101625;
+  --surface-elevated: #151d2e;
+  --surface-muted: #1b2538;
 
-  --primary: #496dDB;
-  --primary-hover: #385ac5;
+  --sidebar: #0b1020;
+  --sidebar-foreground: #dce5fa;
 
-  --success: #159b78;
-  --danger: #d9535f;
-  --warning: #c58a32;
+  --primary: #6385ff;
+  --primary-hover: #809aff;
+  --accent: #21d4fd;
+  --accent-secondary: #9b7bff;
 
-  --border: #e2e6ed;
-  --muted: #687386;
+  --success: #35d6a0;
+  --danger: #ff647c;
+  --warning: #ffbd69;
 
-  --radius: 12px;
+  --border: rgba(159, 180, 230, 0.13);
+  --muted: #8995ad;
+
+  --radius: 16px;
+
+  --glow-primary: rgba(99, 133, 255, 0.22);
+  --glow-accent: rgba(33, 212, 253, 0.14);
 }
 
 @theme inline {
@@ -38,14 +50,30 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--background);
+  scrollbar-color: #303c59 #080b14;
+  scrollbar-width: thin;
 }
 
 body {
   margin: 0;
-  background: var(--background);
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at 15% 0%,
+      rgba(69, 95, 190, 0.13),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 90% 15%,
+      rgba(33, 212, 253, 0.07),
+      transparent 32%
+    ),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -57,15 +85,110 @@ button {
   cursor: pointer;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 ::selection {
-  background: #496ddb33;
-  color: var(--foreground);
+  background: rgba(99, 133, 255, 0.35);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 3px solid #496ddb80;
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
+
+/* Subtle technical grid background */
+
+.grid-background {
+  background-image:
+    linear-gradient(rgba(145, 165, 220, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(145, 165, 220, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Glass surfaces */
+
+.glass-panel {
+  background: rgba(17, 25, 43, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+/* Gradient typography */
+
+.text-gradient {
+  background: linear-gradient(
+    110deg,
+    #ffffff 5%,
+    #91aaff 48%,
+    #40d9f5 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Ambient lighting */
+
+.ambient-glow {
+  box-shadow:
+    0 0 40px var(--glow-primary),
+    0 0 90px rgba(99, 133, 255, 0.07);
+}
+
+.glow-border {
+  border: 1px solid rgba(116, 149, 255, 0.25);
+  box-shadow:
+    0 0 24px rgba(99, 133, 255, 0.08),
+    inset 0 0 24px rgba(99, 133, 255, 0.025);
+}
+
+/* Smooth interactions */
+
+.interactive-surface {
+  transition:
+    transform 250ms ease,
+    border-color 250ms ease,
+    background 250ms ease,
+    box-shadow 250ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive-surface:hover {
+    transform: translateY(-3px);
+    border-color: rgba(116, 149, 255, 0.32);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Custom scrollbar */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080b14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #303c59;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #536487;
+}
+
+/* Motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -75,5 +198,18 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile performance */
+
+@media (max-width: 768px) {
+  .glass-panel {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .grid-background {
+    background-size: 36px 36px;
   }
 }

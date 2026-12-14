@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -20,6 +20,7 @@ type UserProfile = {
   role: string;
   department: string;
   phone: string;
+  gender: string;
 };
 
 type UserPreferences = {
@@ -30,7 +31,7 @@ type UserPreferences = {
 };
 
 const DEFAULT_PREFERENCES: UserPreferences = {
-  workspace: "FlowPilot Workspace",
+  workspace: "SUNDEVO Workspace",
   emailNotifications: true,
   approvalAlerts: true,
   weeklyReport: false,
@@ -44,6 +45,7 @@ export default function SettingsPage() {
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
   const [phone, setPhone] = useState("");
+  const [gender, setGender] = useState("");
 
   const [workspace, setWorkspace] = useState(
     DEFAULT_PREFERENCES.workspace
@@ -68,7 +70,6 @@ export default function SettingsPage() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
-  // Password states
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -78,7 +79,6 @@ export default function SettingsPage() {
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  // Load browser-specific preferences
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
@@ -124,7 +124,6 @@ export default function SettingsPage() {
 
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Save preferences whenever they change
   useEffect(() => {
     if (!preferencesLoaded) return;
 
@@ -151,7 +150,6 @@ export default function SettingsPage() {
     weeklyReport,
   ]);
 
-  // Load profile from backend
   useEffect(() => {
     async function fetchProfile() {
       const accessToken = localStorage.getItem("access_token");
@@ -189,6 +187,7 @@ export default function SettingsPage() {
         setEmail(userData.email || "");
         setDepartment(userData.department || "");
         setPhone(userData.phone || "");
+        setGender(userData.gender || "");
       } catch (err) {
         setError(
           err instanceof Error
@@ -203,7 +202,6 @@ export default function SettingsPage() {
     fetchProfile();
   }, []);
 
-  // Update profile
   async function handleSave() {
     setError("");
     setSaved(false);
@@ -226,6 +224,7 @@ export default function SettingsPage() {
         last_name: lastName.trim(),
         department: department.trim(),
         phone: phone.trim(),
+        gender: gender,
       });
 
       setProfile(updatedProfile);
@@ -235,6 +234,7 @@ export default function SettingsPage() {
       setEmail(updatedProfile.email || email);
       setDepartment(updatedProfile.department || "");
       setPhone(updatedProfile.phone || "");
+      setGender(updatedProfile.gender || "");
 
       setSaved(true);
     } catch (err) {
@@ -248,7 +248,6 @@ export default function SettingsPage() {
     }
   }
 
-  // Change password
   async function handlePasswordChange(
     e: FormEvent<HTMLFormElement>
   ) {
@@ -305,50 +304,96 @@ export default function SettingsPage() {
   }
 
   const inputClass =
-    "w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500";
+    "w-full rounded-xl border border-white/[0.09] bg-[#0b1220]/80 px-4 py-3 text-sm text-white outline-none transition-all duration-200 placeholder:text-slate-600 focus:border-blue-400/50 focus:bg-[#101c30] focus:ring-2 focus:ring-blue-500/10";
+
+  const labelClass =
+    "mb-2 block text-sm font-medium text-slate-300";
+
+  const sectionClass =
+    "rounded-2xl border border-white/[0.07] bg-[#111827]/80 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-all duration-300 hover:border-white/[0.11] sm:p-6";
+
+  function PreferenceToggle({
+    checked,
+    onChange,
+  }: {
+    checked: boolean;
+    onChange: (value: boolean) => void;
+  }) {
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-400/30 active:scale-95 ${
+          checked ? "bg-blue-500" : "bg-slate-700"
+        }`}
+      >
+        <span
+          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-md transition-all duration-300 ${
+            checked ? "left-6" : "left-1"
+          }`}
+        />
+      </button>
+    );
+  }
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Page Header */}
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+      <div className="mx-auto max-w-[1100px] space-y-7">
+
+        {/* HEADER */}
+        <section>
+          <p className="text-xs font-semibold tracking-[0.2em] text-blue-400">
+            ACCOUNT CONTROL CENTER
+          </p>
+
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Settings
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Manage your profile, workspace and preferences.
+          <p className="mt-2 text-sm text-slate-400">
+            Manage your profile, workspace and account preferences.
           </p>
-        </div>
+        </section>
 
         {loading ? (
-          <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-gray-500">
-            Loading profile...
+          <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-white/[0.07] bg-[#111827]/80">
+            <div className="text-center">
+              <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-blue-400/20 border-t-blue-400" />
+              <p className="mt-4 text-sm text-slate-400">
+                Loading profile...
+              </p>
+            </div>
           </div>
         ) : (
           <>
             {error && (
-              <div className="whitespace-pre-line rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+              <div className="whitespace-pre-line rounded-xl border border-rose-400/20 bg-rose-500/[0.08] p-4 text-sm text-rose-300">
                 {error}
               </div>
             )}
 
-            {/* Profile Settings */}
-            <section className="rounded-xl border border-gray-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Profile Settings
-              </h2>
+            {/* PROFILE SETTINGS */}
+            <section className={sectionClass}>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-lg text-blue-300">
+                  <span>â—ˆ</span>
+                </div>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Update your personal information.
-              </p>
-
-              <div className="mt-5 grid gap-5 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    First Name
-                  </label>
+                  <h2 className="text-lg font-semibold text-white">
+                    Profile Settings
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Update your personal information.
+                  </p>
+                </div>
+              </div>
 
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>First Name</label>
                   <input
                     value={firstName}
                     onChange={(e) => {
@@ -356,14 +401,12 @@ export default function SettingsPage() {
                       setSaved(false);
                     }}
                     className={inputClass}
+                    placeholder="Enter first name"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    Last Name
-                  </label>
-
+                  <label className={labelClass}>Last Name</label>
                   <input
                     value={lastName}
                     onChange={(e) => {
@@ -371,31 +414,25 @@ export default function SettingsPage() {
                       setSaved(false);
                     }}
                     className={inputClass}
+                    placeholder="Enter last name"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    Email Address
-                  </label>
-
+                  <label className={labelClass}>Email Address</label>
                   <input
                     type="email"
                     value={email}
                     readOnly
-                    className={`${inputClass} cursor-not-allowed bg-gray-100 text-gray-500`}
+                    className={`${inputClass} cursor-not-allowed bg-white/[0.03] text-slate-500`}
                   />
-
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-2 text-xs text-slate-500">
                     Email cannot be changed currently.
                   </p>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    Department
-                  </label>
-
+                  <label className={labelClass}>Department</label>
                   <input
                     value={department}
                     onChange={(e) => {
@@ -403,14 +440,12 @@ export default function SettingsPage() {
                       setSaved(false);
                     }}
                     className={inputClass}
+                    placeholder="Enter department"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
-                    Phone
-                  </label>
-
+                  <label className={labelClass}>Phone</label>
                   <input
                     type="tel"
                     value={phone}
@@ -420,31 +455,70 @@ export default function SettingsPage() {
                     }}
                     maxLength={15}
                     className={inputClass}
+                    placeholder="Enter phone number"
                   />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Gender</label>
+                  <select
+                    value={gender}
+                    onChange={(e) => {
+                      setGender(e.target.value);
+                      setSaved(false);
+                    }}
+                    className={inputClass}
+                  >
+                    <option value="" className="bg-[#111827]">
+                      Not specified
+                    </option>
+                    <option value="MALE" className="bg-[#111827]">
+                      Male
+                    </option>
+                    <option value="FEMALE" className="bg-[#111827]">
+                      Female
+                    </option>
+                    <option
+                      value="PREFER_NOT_TO_SAY"
+                      className="bg-[#111827]"
+                    >
+                      Prefer not to say
+                    </option>
+                  </select>
                 </div>
               </div>
 
               {profile && (
-                <p className="mt-4 text-xs text-gray-400">
-                  Account Role: {profile.role}
-                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-5">
+                  <span className="text-xs text-slate-500">
+                    Account Role
+                  </span>
+                  <span className="rounded-full border border-blue-400/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300">
+                    {profile.role}
+                  </span>
+                </div>
               )}
             </section>
 
-            {/* Workspace Settings */}
-            <section className="rounded-xl border border-gray-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Workspace Preferences
-              </h2>
+            {/* WORKSPACE PREFERENCES */}
+            <section className={sectionClass}>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-lg text-violet-300">
+                  <span>â–¦</span>
+                </div>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Configure your workspace details.
-              </p>
+                <div>
+                  <h2 className="text-lg font-semibold text-white">
+                    Workspace Preferences
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Configure your workspace details.
+                  </p>
+                </div>
+              </div>
 
-              <div className="mt-5 max-w-md">
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Workspace Name
-                </label>
+              <div className="mt-6 max-w-md">
+                <label className={labelClass}>Workspace Name</label>
 
                 <input
                   value={workspace}
@@ -453,111 +527,99 @@ export default function SettingsPage() {
                   maxLength={100}
                 />
 
-                <p className="mt-2 text-xs text-gray-400">
-                  Saved in this browser only. This preference is not
-                  synced across devices.
+                <p className="mt-2 text-xs text-slate-500">
+                  Saved in this browser only. This preference is not synced across devices.
                 </p>
               </div>
             </section>
 
-            {/* Notification Settings */}
-            <section className="rounded-xl border border-gray-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Notification Settings
-              </h2>
+            {/* NOTIFICATION SETTINGS */}
+            <section className={sectionClass}>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-500/10 text-lg text-cyan-300">
+                  <span>âŒ</span>
+                </div>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Choose which notifications you want to receive.
-              </p>
-
-              <div className="mt-5 space-y-5">
-                <label className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Email Notifications
-                    </p>
-
-                    <p className="text-xs text-gray-500">
-                      Receive important updates through email.
-                    </p>
-                  </div>
-
-                  <input
-                    type="checkbox"
-                    checked={emailNotifications}
-                    onChange={(e) =>
-                      setEmailNotifications(e.target.checked)
-                    }
-                    className="h-5 w-5 accent-blue-600"
-                  />
-                </label>
-
-                <label className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Approval Alerts
-                    </p>
-
-                    <p className="text-xs text-gray-500">
-                      Get notified when an approval requires your attention.
-                    </p>
-                  </div>
-
-                  <input
-                    type="checkbox"
-                    checked={approvalAlerts}
-                    onChange={(e) =>
-                      setApprovalAlerts(e.target.checked)
-                    }
-                    className="h-5 w-5 accent-blue-600"
-                  />
-                </label>
-
-                <label className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Weekly Reports
-                    </p>
-
-                    <p className="text-xs text-gray-500">
-                      Receive a weekly workflow activity summary.
-                    </p>
-                  </div>
-
-                  <input
-                    type="checkbox"
-                    checked={weeklyReport}
-                    onChange={(e) =>
-                      setWeeklyReport(e.target.checked)
-                    }
-                    className="h-5 w-5 accent-blue-600"
-                  />
-                </label>
+                <div>
+                  <h2 className="text-lg font-semibold text-white">
+                    Notification Settings
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Choose which notifications you want to receive.
+                  </p>
+                </div>
               </div>
 
-              <p className="mt-5 text-xs text-gray-400">
-                Preferences are saved in this browser. Actual email
-                notifications require a separate notification service.
+              <div className="mt-6 divide-y divide-white/[0.06]">
+                {[
+                  {
+                    title: "Email Notifications",
+                    description: "Receive important updates through email.",
+                    checked: emailNotifications,
+                    onChange: setEmailNotifications,
+                  },
+                  {
+                    title: "Approval Alerts",
+                    description: "Get notified when an approval requires your attention.",
+                    checked: approvalAlerts,
+                    onChange: setApprovalAlerts,
+                  },
+                  {
+                    title: "Weekly Reports",
+                    description: "Receive a weekly workflow activity summary.",
+                    checked: weeklyReport,
+                    onChange: setWeeklyReport,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="flex items-center justify-between gap-4 py-5 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-slate-200">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <PreferenceToggle
+                      checked={item.checked}
+                      onChange={item.onChange}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <p className="mt-6 rounded-xl border border-white/[0.05] bg-[#0b1220]/70 p-3 text-xs leading-relaxed text-slate-500">
+                Preferences are saved in this browser. Actual email notifications require a separate notification service.
               </p>
             </section>
 
-            {/* Security Settings */}
-            <section className="rounded-xl border border-gray-200 bg-white p-6">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Security Settings
-              </h2>
+            {/* SECURITY SETTINGS */}
+            <section className={sectionClass}>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-lg text-emerald-300">
+                  <span>â—‡</span>
+                </div>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Manage your account security.
-              </p>
-
-              <div className="mt-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-sm font-medium text-gray-800">
+                  <h2 className="text-lg font-semibold text-white">
+                    Security Settings
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Manage your account security.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-white/[0.06] bg-[#0b1220]/70 p-4 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-medium text-slate-200">
                     Password
                   </p>
-
-                  <p className="text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     Keep your account secure with a strong password.
                   </p>
                 </div>
@@ -569,22 +631,20 @@ export default function SettingsPage() {
                     setPasswordError("");
                     setPasswordMessage("");
                   }}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2.5 text-sm font-semibold text-blue-300 transition-all duration-200 hover:border-blue-400/40 hover:bg-blue-500/20 active:scale-[0.97]"
                 >
-                  {showPasswordForm
-                    ? "Cancel"
-                    : "Change Password"}
+                  {showPasswordForm ? "Cancel" : "Change Password"}
                 </button>
               </div>
 
               {passwordMessage && (
-                <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.08] p-3 text-sm text-emerald-300">
                   {passwordMessage}
                 </div>
               )}
 
               {passwordError && (
-                <div className="mt-4 whitespace-pre-line rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                <div className="mt-4 whitespace-pre-line rounded-xl border border-rose-400/20 bg-rose-500/[0.08] p-3 text-sm text-rose-300">
                   {passwordError}
                 </div>
               )}
@@ -592,13 +652,12 @@ export default function SettingsPage() {
               {showPasswordForm && (
                 <form
                   onSubmit={handlePasswordChange}
-                  className="mt-6 max-w-md space-y-4"
+                  className="mt-6 max-w-md space-y-4 rounded-xl border border-white/[0.06] bg-[#0b1220]/70 p-4 sm:p-5"
                 >
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Current Password
                     </label>
-
                     <input
                       type="password"
                       required
@@ -613,10 +672,9 @@ export default function SettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       New Password
                     </label>
-
                     <input
                       type="password"
                       required
@@ -627,15 +685,14 @@ export default function SettingsPage() {
                         setNewPassword(e.target.value)
                       }
                       className={inputClass}
-                      placeholder="Enter new password (minimum 8 characters)"
+                      placeholder="Minimum 8 characters"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Confirm New Password
                     </label>
-
                     <input
                       type="password"
                       required
@@ -653,7 +710,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={passwordSaving}
-                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/10 transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   >
                     {passwordSaving
                       ? "Updating Password..."
@@ -663,10 +720,10 @@ export default function SettingsPage() {
               )}
             </section>
 
-            {/* Save Profile Button */}
-            <div className="flex items-center justify-end gap-4">
+            {/* SAVE PROFILE */}
+            <div className="flex flex-col-reverse items-stretch justify-end gap-4 border-t border-white/[0.06] pt-5 sm:flex-row sm:items-center">
               {saved && (
-                <p className="text-sm font-medium text-green-600">
+                <p className="text-center text-sm font-medium text-emerald-400 sm:text-left">
                   Profile updated successfully!
                 </p>
               )}
@@ -675,7 +732,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/15 transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save Changes"}
               </button>

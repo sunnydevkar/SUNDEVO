@@ -33,3 +33,11 @@ build/
 # Operating system
 .DS_Store
 Thumbs.db
+# Local database backups
+*.dump
+*.backup
+*.bak
+
+# Local design backups and cancelled assets
+branding_backup/
+frontend/public/characters/

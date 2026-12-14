@@ -1,4 +1,4 @@
-
+﻿
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -15,14 +15,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "FlowPilot | Workflow Management",
-    template: "%s | FlowPilot",
+    default: "SUNDEVO | Workflow Management",
+    template: "%s | SUNDEVO",
   },
   description:
-    "FlowPilot is a modern workflow automation and approval management platform for businesses.",
-  applicationName: "FlowPilot",
+    "SUNDEVO is a modern workflow automation and approval management platform for businesses.",
+  applicationName: "SUNDEVO",
   keywords: [
-    "FlowPilot",
+    "SUNDEVO",
     "Workflow Management",
     "Business Automation",
     "Approval Management",

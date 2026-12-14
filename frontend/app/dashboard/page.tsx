@@ -1,12 +1,21 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  FileText,
+  Clock3,
+  CheckCircle2,
+  Workflow,
+  ArrowRight,
+  Plus,
+  Activity,
+} from "lucide-react";
+
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
-
 import { API_BASE_URL } from "@/lib/api-config";
 
 interface AnalyticsData {
@@ -46,13 +55,8 @@ function getIndianGreeting(): string {
     }).format(new Date())
   );
 
-  if (hour >= 5 && hour < 12) {
-    return "Good morning";
-  }
-
-  if (hour >= 12 && hour < 17) {
-    return "Good afternoon";
-  }
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
 
   return "Good evening";
 }
@@ -220,22 +224,30 @@ export default function DashboardPage() {
     {
       label: "Approved",
       value: approvedRequests,
-      color: "bg-green-500",
+      color: "bg-emerald-400",
+      textColor: "text-emerald-300",
+      dotColor: "bg-emerald-400",
     },
     {
       label: "Pending",
       value: pendingRequests,
-      color: "bg-yellow-500",
+      color: "bg-amber-400",
+      textColor: "text-amber-300",
+      dotColor: "bg-amber-400",
     },
     {
       label: "In Review",
       value: inReviewRequests,
-      color: "bg-blue-500",
+      color: "bg-blue-400",
+      textColor: "text-blue-300",
+      dotColor: "bg-blue-400",
     },
     {
       label: "Rejected",
       value: rejectedRequests,
-      color: "bg-red-500",
+      color: "bg-rose-400",
+      textColor: "text-rose-300",
+      dotColor: "bg-rose-400",
     },
   ];
 
@@ -247,32 +259,85 @@ export default function DashboardPage() {
     );
   };
 
+  // METRIC CARD DATA
+
+  const metrics = [
+    {
+      label: "Total Requests",
+      value: totalRequests,
+      description: "Total submitted requests",
+      icon: FileText,
+      iconStyle: "bg-blue-400/10 text-blue-300",
+      accent: "from-blue-500/10",
+    },
+    {
+      label: "Pending Approvals",
+      value: pendingRequests,
+      description: "Awaiting manager review",
+      icon: Clock3,
+      iconStyle: "bg-amber-400/10 text-amber-300",
+      accent: "from-amber-500/10",
+    },
+    {
+      label: "Approved Requests",
+      value: approvedRequests,
+      description: "Successfully approved",
+      icon: CheckCircle2,
+      iconStyle: "bg-emerald-400/10 text-emerald-300",
+      accent: "from-emerald-500/10",
+    },
+    {
+      label: "Active Workflows",
+      value: activeWorkflows,
+      description: "Currently available",
+      icon: Workflow,
+      iconStyle: "bg-violet-400/10 text-violet-300",
+      accent: "from-violet-500/10",
+    },
+  ];
+
   // DASHBOARD UI
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="mx-auto w-full max-w-[1600px] space-y-8">
 
-        {/* DASHBOARD HEADER */}
+        {/* DASHBOARD INTRO */}
 
-        <div>
-          <p className="mb-2 text-sm text-[#687386]">
-            {currentDate}
-          </p>
+        <section className="relative overflow-hidden rounded-2xl border border-blue-400/10 bg-gradient-to-br from-blue-500/[0.09] via-[#111827]/70 to-violet-500/[0.06] p-6 sm:p-8">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-blue-500/[0.10] blur-3xl" />
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#172033]">
-            {greeting}
-          </h1>
+          <div className="relative">
+            <div className="mb-4 flex items-center gap-2 text-sm text-slate-400">
+              <Activity size={15} className="text-cyan-400" />
+              <span>{currentDate}</span>
+            </div>
 
-          <p className="mt-2 text-sm text-[#687386]">
-            Here is what is happening across your workspace.
-          </p>
-        </div>
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              {greeting}
+              <span className="text-gradient">.</span>
+            </h1>
+
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
+              Here is what is happening across your workspace.
+            </p>
+
+            {isEmployee && (
+              <Link
+                href="/requests/create"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl border border-blue-300/20 bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(37,99,235,0.25)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(37,99,235,0.35)]"
+              >
+                <Plus size={17} />
+                Create Request
+              </Link>
+            )}
+          </div>
+        </section>
 
         {/* ERROR MESSAGE */}
 
         {error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          <div className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-sm text-rose-300">
             {error}
           </div>
         )}
@@ -280,146 +345,117 @@ export default function DashboardPage() {
         {/* LOADING */}
 
         {loading ? (
-          <div className="py-12 text-center text-[#687386]">
+          <div className="flex items-center justify-center gap-3 py-16 text-sm text-slate-400">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-400/20 border-t-blue-400" />
             Loading dashboard data...
           </div>
         ) : (
           <>
 
-            {/* CREATE REQUEST */}
-
-            {isEmployee && (
-              <div>
-                <Link
-                  href="/requests/create"
-                  className="inline-flex items-center rounded-lg bg-[#496DDB] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3D5FC4]"
-                >
-                  + Create Request
-                </Link>
-              </div>
-            )}
-
             {/* METRICS */}
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-
-              <Card>
-                <p className="text-sm font-medium text-[#687386]">
-                  Total Requests
-                </p>
-
-                <div className="mt-3 flex items-center justify-between">
-                  <h2 className="text-3xl font-bold text-[#172033]">
-                    {totalRequests}
+            <section>
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold text-white">
+                    Workspace Overview
                   </h2>
-                  <span className="text-2xl">▤</span>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Your workspace at a glance
+                  </p>
                 </div>
+              </div>
 
-                <p className="mt-2 text-xs text-[#687386]">
-                  Total submitted requests
-                </p>
-              </Card>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {metrics.map((metric) => {
+                  const Icon = metric.icon;
 
-              <Card>
-                <p className="text-sm font-medium text-[#687386]">
-                  Pending Approvals
-                </p>
+                  return (
+                    <Card
+                      key={metric.label}
+                      className={`relative bg-gradient-to-br ${metric.accent} to-transparent`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-medium text-slate-400">
+                            {metric.label}
+                          </p>
 
-                <div className="mt-3 flex items-center justify-between">
-                  <h2 className="text-3xl font-bold text-[#172033]">
-                    {pendingRequests}
-                  </h2>
-                  <span className="text-2xl">◷</span>
-                </div>
+                          <h2 className="mt-4 text-4xl font-bold tracking-tight text-white tabular-nums">
+                            {metric.value}
+                          </h2>
+                        </div>
 
-                <p className="mt-2 text-xs text-[#687386]">
-                  Awaiting manager review
-                </p>
-              </Card>
+                        <div
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${metric.iconStyle}`}
+                        >
+                          <Icon size={21} strokeWidth={1.8} />
+                        </div>
+                      </div>
 
-              <Card>
-                <p className="text-sm font-medium text-[#687386]">
-                  Approved Requests
-                </p>
-
-                <div className="mt-3 flex items-center justify-between">
-                  <h2 className="text-3xl font-bold text-[#172033]">
-                    {approvedRequests}
-                  </h2>
-                  <span className="text-2xl">✓</span>
-                </div>
-
-                <p className="mt-2 text-xs text-[#687386]">
-                  Successfully approved
-                </p>
-              </Card>
-
-              <Card>
-                <p className="text-sm font-medium text-[#687386]">
-                  Active Workflows
-                </p>
-
-                <div className="mt-3 flex items-center justify-between">
-                  <h2 className="text-3xl font-bold text-[#172033]">
-                    {activeWorkflows}
-                  </h2>
-                  <span className="text-2xl">⌘</span>
-                </div>
-
-                <p className="mt-2 text-xs text-[#687386]">
-                  Currently available
-                </p>
-              </Card>
-
-            </div>
+                      <p className="mt-4 text-xs text-slate-500">
+                        {metric.description}
+                      </p>
+                    </Card>
+                  );
+                })}
+              </div>
+            </section>
 
             {/* RECENT REQUESTS */}
 
             <Card>
-              <div className="mb-5 flex items-center justify-between">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#172033]">
+                  <h2 className="text-lg font-semibold text-white">
                     {isEmployee
                       ? "My Recent Requests"
                       : "Recent Pending Approvals"}
                   </h2>
 
-                  <p className="mt-1 text-sm text-[#687386]">
+                  <p className="mt-1 text-sm text-slate-400">
                     Latest activity from your workspace
                   </p>
                 </div>
 
                 <Link
                   href={isEmployee ? "/requests" : "/approvals"}
-                  className="text-sm font-semibold text-[#496DDB] transition hover:text-[#3D5FC4]"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-blue-300 transition hover:text-cyan-300"
                 >
-                  View all →
+                  View all
+                  <ArrowRight size={16} />
                 </Link>
               </div>
 
               {requests.length === 0 ? (
-                <p className="py-8 text-center text-sm text-[#687386]">
-                  No requests available.
-                </p>
+                <div className="py-12 text-center">
+                  <FileText
+                    size={30}
+                    className="mx-auto text-slate-600"
+                  />
+
+                  <p className="mt-3 text-sm text-slate-400">
+                    No requests available.
+                  </p>
+                </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-
+                  <table className="w-full min-w-[600px] text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#e2e6ed] text-[#687386]">
-                        <th className="px-3 py-3 font-semibold">
+                      <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-500">
+                        <th className="px-3 py-4 font-semibold">
                           Request
                         </th>
 
-                        <th className="px-3 py-3 font-semibold">
+                        <th className="px-3 py-4 font-semibold">
                           Employee
                         </th>
 
-                        <th className="px-3 py-3 font-semibold">
+                        <th className="px-3 py-4 font-semibold">
                           Date
                         </th>
 
-                        <th className="px-3 py-3 font-semibold">
+                        <th className="px-3 py-4 font-semibold">
                           Status
                         </th>
                       </tr>
@@ -429,27 +465,27 @@ export default function DashboardPage() {
                       {requests.slice(0, 5).map((request) => (
                         <tr
                           key={request.id}
-                          className="border-b border-[#e2e6ed] last:border-0 transition hover:bg-[#f8faff]"
+                          className="border-b border-white/[0.06] last:border-0 transition-colors hover:bg-white/[0.025]"
                         >
-                          <td className="px-3 py-4">
-                            <p className="font-semibold text-[#172033]">
+                          <td className="px-3 py-5">
+                            <p className="font-semibold text-slate-200">
                               {request.workflow_name}
                             </p>
 
-                            <p className="mt-1 text-xs text-[#687386]">
-                              FP-{String(request.id).padStart(4, "0")}
+                            <p className="mt-1 text-xs text-slate-500">
+                              SDV-{String(request.id).padStart(4, "0")}
                             </p>
                           </td>
 
-                          <td className="px-3 py-4 text-[#172033]">
+                          <td className="px-3 py-5 text-slate-300">
                             {request.submitted_by}
                           </td>
 
-                          <td className="px-3 py-4 text-[#687386]">
+                          <td className="px-3 py-5 whitespace-nowrap text-slate-400">
                             {formatDate(request.submitted_at)}
                           </td>
 
-                          <td className="px-3 py-4">
+                          <td className="px-3 py-5">
                             <Badge
                               variant={getBadgeVariant(request.status)}
                             >
@@ -459,7 +495,6 @@ export default function DashboardPage() {
                         </tr>
                       ))}
                     </tbody>
-
                   </table>
                 </div>
               )}
@@ -468,49 +503,59 @@ export default function DashboardPage() {
             {/* WORKFLOW OVERVIEW */}
 
             <Card>
-              <h2 className="text-lg font-semibold text-[#172033]">
-                Workflow Overview
-              </h2>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-400/10 text-violet-300">
+                  <Activity size={19} />
+                </div>
 
-              <p className="mt-1 text-sm text-[#687386]">
-                Current request distribution
-              </p>
+                <div>
+                  <h2 className="text-lg font-semibold text-white">
+                    Workflow Overview
+                  </h2>
 
-              <div className="mt-6 space-y-5">
+                  <p className="text-sm text-slate-400">
+                    Current request distribution
+                  </p>
+                </div>
+              </div>
 
+              <div className="mt-8 space-y-6">
                 {distribution.map((item) => (
                   <div key={item.label}>
+                    <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full ${item.dotColor}`}
+                        />
 
-                    <div className="mb-2 flex items-center justify-between text-sm">
-                      <span className="font-medium text-[#172033]">
-                        {item.label}
-                      </span>
+                        <span className="font-medium text-slate-300">
+                          {item.label}
+                        </span>
+                      </div>
 
-                      <span className="text-[#687386]">
+                      <span className={`font-medium tabular-nums ${item.textColor}`}>
                         {item.value} ({getPercentage(item.value)}%)
                       </span>
                     </div>
 
-                    <div className="h-2 overflow-hidden rounded-full bg-[#edf0f5]">
+                    <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
                       <div
-                        className={`h-full rounded-full ${item.color}`}
+                        className={`h-full rounded-full transition-all duration-700 ${item.color}`}
                         style={{
                           width: `${getPercentage(item.value)}%`,
                         }}
                       />
                     </div>
-
                   </div>
                 ))}
-
               </div>
 
-              <div className="mt-6 border-t border-[#e2e6ed] pt-5">
-                <p className="text-sm text-[#687386]">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">
+                <p className="text-sm text-slate-400">
                   Total processed requests
                 </p>
 
-                <h2 className="mt-2 text-2xl font-bold text-[#172033]">
+                <h2 className="text-2xl font-bold text-white tabular-nums">
                   {totalRequests}
                 </h2>
               </div>
@@ -518,7 +563,6 @@ export default function DashboardPage() {
 
           </>
         )}
-
       </div>
     </DashboardLayout>
   );

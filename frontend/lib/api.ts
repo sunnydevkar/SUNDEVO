@@ -26,6 +26,33 @@ export async function loginUser(username: string, password: string) {
 }
 
 // ==================================================
+// GET USER PROFILE
+// ==================================================
+
+export async function getUserProfile() {
+  const accessToken = localStorage.getItem("access_token");
+
+  if (!accessToken) {
+    throw new Error("Please login again.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/accounts/profile/`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Failed to load user profile.");
+  }
+
+  return data;
+}
+
+// ==================================================
 // LOGOUT
 // ==================================================
 
@@ -70,6 +97,7 @@ export async function registerUser(formData: {
   last_name: string;
   department: string;
   phone: string;
+  gender: string;
 }) {
   const response = await fetch(`${API_BASE_URL}/accounts/register/`, {
     method: "POST",
@@ -110,6 +138,7 @@ export async function updateUserProfile(profileData: {
   last_name: string;
   department: string;
   phone: string;
+  gender: string;
 }) {
   const accessToken = localStorage.getItem("access_token");
 
