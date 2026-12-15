@@ -213,14 +213,15 @@ SIMPLE_JWT = {
 }
 
 
+
 # ==================================================
 # SWAGGER / OPENAPI CONFIGURATION
 # ==================================================
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'FlowPilot API',
+    'TITLE': 'SUNDEVO API',
     'DESCRIPTION': (
-        'API documentation for FlowPilot - '
+        'API documentation for SUNDEVO - '
         'Business Workflow Automation and Approval System.'
     ),
     'VERSION': '1.0.0',
@@ -240,6 +241,7 @@ SPECTACULAR_SETTINGS = {
         ],
     },
 }
+
 
 
 # ==================================================

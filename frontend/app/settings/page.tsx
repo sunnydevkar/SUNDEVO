@@ -7,8 +7,14 @@ import {
   updateUserProfile,
   changeUserPassword,
 } from "../../lib/api";
-
 import { API_BASE_URL } from "../../lib/api-config";
+
+import {
+  UserRound,
+  BriefcaseBusiness,
+  Bell,
+  ShieldCheck,
+} from "lucide-react";
 
 const SETTINGS_STORAGE_KEY = "flowpilot_user_settings";
 
@@ -377,8 +383,8 @@ export default function SettingsPage() {
             {/* PROFILE SETTINGS */}
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-lg text-blue-300">
-                  <span>â—ˆ</span>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-500/10 text-blue-300">
+                  <UserRound size={20} strokeWidth={1.8} />
                 </div>
 
                 <div>
@@ -503,8 +509,8 @@ export default function SettingsPage() {
             {/* WORKSPACE PREFERENCES */}
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-lg text-violet-300">
-                  <span>â–¦</span>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300">
+                  <BriefcaseBusiness size={20} strokeWidth={1.8} />
                 </div>
 
                 <div>
@@ -536,8 +542,8 @@ export default function SettingsPage() {
             {/* NOTIFICATION SETTINGS */}
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-500/10 text-lg text-cyan-300">
-                  <span>âŒ</span>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-500/10 text-cyan-300">
+                  <Bell size={20} strokeWidth={1.8} />
                 </div>
 
                 <div>
@@ -600,8 +606,8 @@ export default function SettingsPage() {
             {/* SECURITY SETTINGS */}
             <section className={sectionClass}>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-lg text-emerald-300">
-                  <span>â—‡</span>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300">
+                  <ShieldCheck size={20} strokeWidth={1.8} />
                 </div>
 
                 <div>
