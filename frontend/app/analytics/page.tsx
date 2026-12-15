@@ -15,6 +15,16 @@ type WorkflowItem = {
   requests: number;
 };
 
+type EmployeeStatisticsItem = {
+  submitted_by__username: string;
+  submitted_by__first_name: string;
+  submitted_by__last_name: string;
+  total_requests: number;
+  pending_requests: number;
+  approved_requests: number;
+  rejected_requests: number;
+};
+
 type AnalyticsData = {
   role: string;
   active_workflows: number;
@@ -26,6 +36,7 @@ type AnalyticsData = {
   approval_rate: number;
   monthly_data: MonthlyItem[];
   workflow_data: WorkflowItem[];
+  employee_statistics: EmployeeStatisticsItem[];
 };
 
 export default function AnalyticsPage() {
@@ -132,6 +143,7 @@ export default function AnalyticsPage() {
 
   const monthlyData = analytics.monthly_data || [];
   const workflowData = analytics.workflow_data || [];
+  const employeeStatistics = analytics.employee_statistics || [];
 
   const maxRequests = Math.max(
     1,
@@ -363,8 +375,89 @@ export default function AnalyticsPage() {
               </p>
             )}
           </div>
+          </section>
 
-        </section>
+        {/* EMPLOYEE PERFORMANCE */}
+        {(analytics.role === "MANAGER" || analytics.role === "ADMIN") && (
+         <section className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111827]/80 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  Employee Performance
+                </h3>
+                <p className="mt-1 text-xs text-slate-400">
+                  Request activity and approval performance by employee
+                </p>
+              </div>
+
+              <span className="rounded-lg border border-blue-400/20 bg-blue-400/10 px-3 py-1.5 text-xs font-semibold text-blue-300">
+                {employeeStatistics.length} Employees
+              </span>
+            </div>
+
+            {employeeStatistics.length > 0 ? (
+              <div className="mt-6 overflow-x-auto">
+                <table className="w-full min-w-[650px] text-left">
+                  <thead>
+                    <tr className="border-b border-white/[0.08] text-xs text-slate-500">
+                      <th className="px-4 py-4 font-semibold">Employee</th>
+                      <th className="px-4 py-4 text-center font-semibold">Total</th>
+                      <th className="px-4 py-4 text-center font-semibold">Approved</th>
+                      <th className="px-4 py-4 text-center font-semibold">Rejected</th>
+                      <th className="px-4 py-4 text-center font-semibold">Pending</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {employeeStatistics.map((employee) => {
+                      const fullName = [
+                        employee.submitted_by__first_name,
+                        employee.submitted_by__last_name,
+                      ].filter(Boolean).join(" ");
+
+                      return (
+                        <tr
+                          key={employee.submitted_by__username}
+                          className="border-b border-white/[0.05] transition-colors hover:bg-white/[0.025]"
+                        >
+                          <td className="px-4 py-4">
+                            <p className="text-sm font-semibold text-white">
+                              {fullName || employee.submitted_by__username}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              @{employee.submitted_by__username}
+                            </p>
+                          </td>
+
+                          <td className="px-4 py-4 text-center font-semibold tabular-nums text-white">
+                            {employee.total_requests}
+                          </td>
+
+                          <td className="px-4 py-4 text-center font-semibold tabular-nums text-emerald-400">
+                            {employee.approved_requests}
+                          </td>
+
+                          <td className="px-4 py-4 text-center font-semibold tabular-nums text-rose-400">
+                            {employee.rejected_requests}
+                          </td>
+
+                          <td className="px-4 py-4 text-center font-semibold tabular-nums text-amber-300">
+                            {employee.pending_requests}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="mt-6 rounded-xl border border-white/[0.06] bg-[#0b1220]/80 p-5 text-center text-sm text-slate-500">
+                No employee performance data available.
+              </p>
+            )}
+          </section>
+
+        )}
 
         {/* DATA SOURCE */}
         <p className="text-center text-xs text-slate-500">
