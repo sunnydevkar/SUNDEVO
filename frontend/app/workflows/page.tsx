@@ -15,6 +15,7 @@ import {
   Layers3,
   X,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 
 type Workflow = {
@@ -48,15 +49,17 @@ function getErrorMessage(data: unknown, fallback: string): string {
       return data.detail;
     }
 
-    return Object.entries(data)
+    const message = Object.entries(data)
       .map(([field, messages]) => {
-        const message = Array.isArray(messages)
+        const value = Array.isArray(messages)
           ? messages.join(", ")
           : String(messages);
 
-        return `${field}: ${message}`;
+        return `${field}: ${value}`;
       })
       .join("\n");
+
+    return message || fallback;
   }
 
   return fallback;
@@ -92,11 +95,13 @@ export default function WorkflowsPage() {
   const [requestsLoaded, setRequestsLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const [error, setError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
 
   const isManager = role === "MANAGER" || role === "ADMIN";
+  const isAdmin = role === "ADMIN";
 
   useEffect(() => {
     loadWorkflows();
@@ -292,6 +297,63 @@ export default function WorkflowsPage() {
       );
     } finally {
       setUpdatingId(null);
+    }
+  }
+
+  // DELETE WORKFLOW - ADMIN ONLY
+  async function deleteWorkflow(workflow: Workflow) {
+    if (!isAdmin) {
+      setActionMessage("Only admins can delete workflows.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete "${workflow.name}"?\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(workflow.id);
+      setActionMessage("");
+
+      const accessToken = localStorage.getItem("access_token");
+
+      if (!accessToken) {
+        throw new Error("Please login again.");
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/workflows/${workflow.id}/`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+
+        throw new Error(
+          getErrorMessage(data, "Failed to delete workflow.")
+        );
+      }
+
+      setWorkflows((current) =>
+        current.filter((item) => item.id !== workflow.id)
+      );
+
+      setActionMessage(
+        `"${workflow.name}" deleted successfully.`
+      );
+    } catch (err) {
+      setActionMessage(
+        err instanceof Error ? err.message : "Failed to delete workflow."
+      );
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -555,30 +617,60 @@ export default function WorkflowsPage() {
                         : "Request count unavailable"}
                     </p>
 
-                    {isManager && (
-                      <button
-                        onClick={() => toggleStatus(workflow)}
-                        disabled={updatingId === workflow.id}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-400/20 bg-blue-500/[0.07] px-3.5 py-2.5 text-xs font-semibold text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {updatingId === workflow.id ? (
-                          <>
-                            <RefreshCw size={14} className="animate-spin" />
-                            Updating...
-                          </>
-                        ) : workflow.status === "ACTIVE" ? (
-                          <>
-                            <PauseCircle size={14} />
-                            Deactivate
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 size={14} />
-                            Activate
-                          </>
-                        )}
-                      </button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isManager && (
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(workflow)}
+                          disabled={
+                            updatingId === workflow.id ||
+                            deletingId === workflow.id
+                          }
+                          className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-400/20 bg-blue-500/[0.07] px-3.5 py-2.5 text-xs font-semibold text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {updatingId === workflow.id ? (
+                            <>
+                              <RefreshCw size={14} className="animate-spin" />
+                              Updating...
+                            </>
+                          ) : workflow.status === "ACTIVE" ? (
+                            <>
+                              <PauseCircle size={14} />
+                              Deactivate
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 size={14} />
+                              Activate
+                            </>
+                          )}
+                        </button>
+                      )}
+
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => deleteWorkflow(workflow)}
+                          disabled={
+                            deletingId === workflow.id ||
+                            updatingId === workflow.id
+                          }
+                          className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-400/20 bg-red-500/[0.07] px-3.5 py-2.5 text-xs font-semibold text-red-300 transition hover:border-red-400/40 hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {deletingId === workflow.id ? (
+                            <>
+                              <RefreshCw size={14} className="animate-spin" />
+                              Deleting...
+                            </>
+                          ) : (
+                            <>
+                              <Trash2 size={14} />
+                              Delete
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               ))}
