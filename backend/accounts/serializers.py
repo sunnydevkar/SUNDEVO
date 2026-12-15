@@ -6,7 +6,6 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 
 
-
 class RegisterSerializer(serializers.ModelSerializer):
 
     password = serializers.CharField(
@@ -29,9 +28,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         allow_blank=True
     )
 
+    gender = serializers.ChoiceField(
+        choices=Profile.GENDER_CHOICES,
+        required=False,
+        allow_blank=True
+    )
 
     email = serializers.EmailField(required=True)
-
 
     class Meta:
         model = User
@@ -44,6 +47,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             'role',
             'department',
             'phone',
+            'gender',
         ]
 
     def validate_email(self, value):
@@ -54,9 +58,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
+
         role = validated_data.pop('role', 'EMPLOYEE')
         department = validated_data.pop('department', '')
         phone = validated_data.pop('phone', '')
+        gender = validated_data.pop('gender', '')
 
         password = validated_data.pop('password')
 
@@ -69,10 +75,13 @@ class RegisterSerializer(serializers.ModelSerializer):
             user=user,
             role=role,
             department=department,
-            phone=phone
+            phone=phone,
+            gender=gender
         )
 
         return user
+
+
 class ProfileSerializer(serializers.ModelSerializer):
 
     username = serializers.CharField(
@@ -105,16 +114,37 @@ class ProfileSerializer(serializers.ModelSerializer):
             'role',
             'department',
             'phone',
+            'gender',
         ]
+
+
 class ProfileUpdateSerializer(serializers.Serializer):
 
-    first_name = serializers.CharField(required=False, allow_blank=True)
-    last_name = serializers.CharField(required=False, allow_blank=True)
-    department = serializers.CharField(required=False, allow_blank=True)
+    first_name = serializers.CharField(
+        required=False,
+        allow_blank=True
+    )
+
+    last_name = serializers.CharField(
+        required=False,
+        allow_blank=True
+    )
+
+    department = serializers.CharField(
+        required=False,
+        allow_blank=True
+    )
+
     phone = serializers.CharField(
         required=False,
         allow_blank=True,
         max_length=15
+    )
+
+    gender = serializers.ChoiceField(
+        choices=Profile.GENDER_CHOICES,
+        required=False,
+        allow_blank=True
     )
 
     def update(self, instance, validated_data):
@@ -122,10 +152,13 @@ class ProfileUpdateSerializer(serializers.Serializer):
         user = instance.user
 
         user.first_name = validated_data.pop(
-            'first_name', user.first_name
+            'first_name',
+            user.first_name
         )
+
         user.last_name = validated_data.pop(
-            'last_name', user.last_name
+            'last_name',
+            user.last_name
         )
 
         user.save()
@@ -140,14 +173,18 @@ class ProfileUpdateSerializer(serializers.Serializer):
 
 class ChangePasswordSerializer(serializers.Serializer):
 
-    current_password = serializers.CharField(write_only=True)
+    current_password = serializers.CharField(
+        write_only=True
+    )
 
     new_password = serializers.CharField(
         write_only=True,
         min_length=8
     )
 
-    confirm_password = serializers.CharField(write_only=True)
+    confirm_password = serializers.CharField(
+        write_only=True
+    )
 
     def validate(self, data):
 
@@ -179,11 +216,15 @@ class ChangePasswordSerializer(serializers.Serializer):
 
         return user
 
+
 class LogoutSerializer(serializers.Serializer):
 
-    refresh = serializers.CharField(write_only=True)
+    refresh = serializers.CharField(
+        write_only=True
+    )
 
     def validate(self, attrs):
+
         try:
             token = RefreshToken(attrs['refresh'])
 

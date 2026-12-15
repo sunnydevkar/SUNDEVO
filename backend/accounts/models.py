@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -9,6 +8,12 @@ class Profile(models.Model):
         ('EMPLOYEE', 'Employee'),
         ('MANAGER', 'Manager'),
         ('ADMIN', 'Admin'),
+    ]
+
+    GENDER_CHOICES = [
+        ('MALE', 'Male'),
+        ('FEMALE', 'Female'),
+        ('PREFER_NOT_TO_SAY', 'Prefer not to say'),
     ]
 
     user = models.OneToOneField(
@@ -31,6 +36,13 @@ class Profile(models.Model):
     phone = models.CharField(
         max_length=15,
         blank=True
+    )
+
+    gender = models.CharField(
+        max_length=20,
+        choices=GENDER_CHOICES,
+        blank=True,
+        default=''
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
