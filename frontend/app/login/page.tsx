@@ -83,7 +83,7 @@ export default function LoginPage() {
             Welcome back.
             <br />
             <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
-              Let's get things moving.
+              Let&apos;s get things moving.
             </span>
           </h1>
 
@@ -265,7 +265,7 @@ export default function LoginPage() {
               </div>
 
               <p className="text-center text-sm text-slate-400">
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <Link
                   href="/register"
                   className="font-semibold text-blue-400 transition hover:text-cyan-300"

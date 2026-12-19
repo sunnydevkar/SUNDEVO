@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   Clock3,
   Layers3,
-  Menu,
 } from "lucide-react";
 
 const features = [
@@ -111,7 +110,7 @@ export default function Home() {
 
           <p className="mt-7 max-w-xl text-base leading-8 text-slate-400 sm:text-lg">
             A centralized workflow management platform to organize requests,
-            simplify approvals and gain complete visibility into your team's
+            simplify approvals and gain complete visibility into your team&apos;s
             operations.
           </p>
 
@@ -264,7 +263,7 @@ export default function Home() {
               <span className="text-blue-400"> workspace.</span>
             </h2>
             <p className="mt-5 text-sm leading-7 text-slate-400 sm:text-base">
-              Bring your team's workflow operations together with a simpler,
+              Bring your team&apos;s workflow operations together with a simpler,
               more transparent management experience.
             </p>
           </div>
